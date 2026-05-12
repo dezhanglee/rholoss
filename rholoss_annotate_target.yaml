@@ -1,0 +1,63 @@
+# Rho-loss annotation config: TARGET model (Qwen3-4B)
+# Runs forward-only pass to compute per-token CE losses
+
+# === Model ===
+model_recipe: qwen3_4b
+
+# === Data (must match training data exactly) ===
+data_root: ./data
+train_data:
+  - gsm-plus/gsm-plus_text_document
+
+# === Annotation-specific ===
+annotation_output: ./rholoss/target_loss.bin
+annotation_num_samples: 1024
+
+# === Training duration (controls data iterator sizing) ===
+max_duration_in_token: 5.0e+9
+seq_length: 4096
+global_batch_size: 8
+micro_batch_size: 1
+
+# === Learning Rate (unused but required by config) ===
+lr: 1.0e-4
+lr_min: 1.0e-9
+warmup_ratio: 0.1
+decay_ratio: 0.1
+
+# === Optimizer (unused but required) ===
+optimizer: adam
+weight_decay: 1.0e-12
+lr_decay_style: WSD
+lr_wsd_decay_style: minus_sqrt
+
+# === Precision ===
+precision_config: bf16_with_fp8_subchannel_scaling_mixed
+
+# === Parallelism ===
+tensor_parallelism: 1
+pipeline_parallelism: 1
+context_parallelism: 1
+
+# === MTP ===
+mtp_enabled: false
+
+# === Checkpoint (load pretrained weights) ===
+pretrain_ckpt: true
+pretrained_checkpoint: ./checkpoints/qwen_4b_rholoss_trained/iter_0001525
+load_optim: false
+ckpt_interval_in_token: 999999999999
+
+# === Evaluation ===
+dataset_split: "999,1,0"
+multiple_validation_sets: false
+eval_interval: 999999
+eval_iters: 0
+val_global_batch_size: 8
+val_micro_batch_size: 1
+dataloader_type: single
+num_workers: 0
+pin_memory: false
+val_num_workers: 0
+val_pin_memory: false
+val_persistent_workers: false
